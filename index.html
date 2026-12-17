@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Links - 9 Button Grid</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth custom press effect for tactile feel */
+        .link-card {
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), 
+                        box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                        border-color 0.2s ease,
+                        background-color 0.2s ease;
+        }
+        .link-card:hover {
+            transform: translateY(-3px);
+        }
+        .link-card:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        /* Subtle modal backdrop animation */
+        .modal-enter {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Background decorative glow -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[40rem] h-[25rem] bg-indigo-600/15 blur-[120px] rounded-full"></div>
+        <div class="absolute bottom-0 right-0 w-[25rem] h-[25rem] bg-violet-600/10 blur-[100px] rounded-full"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex-grow flex flex-col justify-center">
+        
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8 sm:mb-10">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Quick Links</h1>
+                <p class="text-sm text-slate-400 mt-1">Press any card to open your link in a new tab.</p>
+            </div>
+            
+            <!-- Subtle Edit Links Button -->
+            <button 
+                id="openEditBtn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-300 bg-slate-900/80 hover:bg-slate-800 hover:text-white border border-slate-800 hover:border-slate-700 rounded-xl transition-all active:scale-95 shadow-sm"
+                aria-label="Edit Links"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Edit Links</span>
+            </button>
+        </header>
+
+        <!-- 3x3 Responsive Grid -->
+        <div id="linksGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Buttons are dynamically injected here by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500">
+        Your links are saved locally in your browser. Use the <span class="text-slate-400 font-medium">Edit Links</span> button anytime to update them.
+    </footer>
+
+    <!-- Edit Links Modal (Hidden by default) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                <div>
+                    <h2 class="text-lg font-semibold text-white">Edit Your 9 Links</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Paste your titles and URLs below. Changes save directly to your browser.</p>
+                </div>
+                <button id="closeEditBtn" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors" aria-label="Close modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable List of 9 Inputs) -->
+            <form id="editForm" class="p-6 overflow-y-auto space-y-4 flex-grow">
+                <div id="inputsContainer" class="space-y-4">
+                    <!-- 9 input rows generated by JS -->
+                </div>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-between px-6 py-4 border-t border-slate-800 bg-slate-900/50">
+                <button 
+                    type="button" 
+                    id="resetDefaultsBtn" 
+                    class="px-3.5 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-lg transition-colors"
+                >
+                    Reset to Defaults
+                </button>
+                <div class="flex items-center gap-3">
+                    <button 
+                        type="button" 
+                        id="cancelEditBtn" 
+                        class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit" 
+                        form="editForm"
+                        class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95"
+                    >
+                        Save Links
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification (Replaces alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-xl shadow-lg shadow-emerald-900/30 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Links saved successfully!
+    </div>
+
+    <script>
+        /* ==========================================================================
+           DEFAULT LINKS CONFIGURATION
+           You can easily paste your 9 custom titles and URLs right here in the code,
+           OR just click the "Edit Links" button on the webpage!
+           ========================================================================== */
+        const DEFAULT_LINKS = [
+            // Link 1
+            { title: "Link 1", url: "https://example.com" },
+            // Link 2
+            { title: "Link 2", url: "https://example.com" },
+            // Link 3
+            { title: "Link 3", url: "https://example.com" },
+            // Link 4
+            { title: "Link 4", url: "https://example.com" },
+            // Link 5
+            { title: "Link 5", url: "https://example.com" },
+            // Link 6
+            { title: "Link 6", url: "https://example.com" },
+            // Link 7
+            { title: "Link 7", url: "https://example.com" },
+            // Link 8
+            { title: "Link 8", url: "https://example.com" },
+            // Link 9
+            { title: "Link 9", url: "https://example.com" }
+        ];
+
+        const STORAGE_KEY = 'custom_quick_links_9_v1';
+
+        // Subtle accent colors for the numbered badges so each card feels distinct
+        const BADGE_COLORS = [
+            'bg-indigo-500/15 text-indigo-400 border-indigo-500/20',
+            'bg-sky-500/15 text-sky-400 border-sky-500/20',
+            'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
+            'bg-amber-500/15 text-amber-400 border-amber-500/20',
+            'bg-rose-500/15 text-rose-400 border-rose-500/20',
+            'bg-violet-500/15 text-violet-400 border-violet-500/20',
+            'bg-cyan-500/15 text-cyan-400 border-cyan-500/20',
+            'bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/20',
+            'bg-teal-500/15 text-teal-400 border-teal-500/20'
+        ];
+
+        // Load links from localStorage, falling back to DEFAULT_LINKS
+        function loadLinks() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length === 9) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("Could not load links from localStorage:", e);
+            }
+            return DEFAULT_LINKS.map(link => ({ ...link }));
+        }
+
+        // Save links to localStorage
+        function saveLinks(links) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+            } catch (e) {
+                console.error("Could not save links to localStorage:", e);
+            }
+        }
+
+        // Ensure URL has https:// if the user forgets to type it
+        function formatUrl(url) {
+            const trimmed = (url || '').trim();
+            if (!trimmed) return '#';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        // Extract clean domain name for display on the card
+        function getDisplayDomain(url) {
+            try {
+                const formatted = formatUrl(url);
+                if (formatted === '#') return 'No link set';
+                const u = new URL(formatted);
+                return u.hostname.replace(/^www\./, '');
+            } catch {
+                return url || 'Invalid URL';
+            }
+        }
+
+        // Show a brief toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // Render the 3x3 grid of clickable buttons
+        function renderGrid() {
+            const grid = document.getElementById('linksGrid');
+            const links = loadLinks();
+            grid.innerHTML = '';
+
+            links.forEach((link, index) => {
+                const href = formatUrl(link.url);
+                const domain = getDisplayDomain(link.url);
+                const badgeClass = BADGE_COLORS[index % BADGE_COLORS.length];
+
+                const anchor = document.createElement('a');
+                anchor.href = href;
+                anchor.target = '_blank';
+                anchor.rel = 'noopener noreferrer';
+                anchor.className = 'link-card group relative flex flex-col justify-between p-6 min-h-[140px] sm:min-h-[155px] bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl shadow-lg shadow-slate-950/50 hover:shadow-indigo-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-950';
+
+                anchor.innerHTML = `
+                    <div class="flex items-start justify-between w-full">
+                        <span class="inline-flex items-center justify-center w-9 h-9 text-sm font-bold rounded-xl border ${badgeClass}">
+                            ${index + 1}
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 group-hover:text-indigo-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                            <polyline points="7 7 17 7 17 17"></polyline>
+                        </svg>
+                    </div>
+                    <div class="mt-5">
+                        <h2 class="text-lg font-semibold text-white group-hover:text-indigo-100 truncate">
+                            ${escapeHtml(link.title || `Link ${index + 1}`)}
+                        </h2>
+                        <p class="text-xs text-slate-400 group-hover:text-slate-300 truncate mt-1">
+                            ${escapeHtml(domain)}
+                        </p>
+                    </div>
+                `;
+
+                grid.appendChild(anchor);
+            });
+        }
+
+        // Prevent XSS when rendering user titles
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Modal Logic
+        const editModal = document.getElementById('editModal');
+        const inputsContainer = document.getElementById('inputsContainer');
+        const openEditBtn = document.getElementById('openEditBtn');
+        const closeEditBtn = document.getElementById('closeEditBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+        const editForm = document.getElementById('editForm');
+
+        function openModal() {
+            const links = loadLinks();
+            inputsContainer.innerHTML = '';
+
+            links.forEach((link, index) => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl';
+                row.innerHTML = `
+                    <div class="sm:col-span-1 flex items-center">
+                        <span class="inline-flex items-center justify-center w-7 h-7 text-xs font-bold rounded-lg border ${BADGE_COLORS[index % BADGE_COLORS.length]}">
+                            ${index + 1}
+                        </span>
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="sr-only" for="title-${index}">Title for Link ${index + 1}</label>
+                        <input 
+                            type="text" 
+                            id="title-${index}" 
+                            value="${escapeHtml(link.title)}"
+                            placeholder="Link ${index + 1} Title"
+                            class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        >
+                    </div>
+                    <div class="sm:col-span-7">
+                        <label class="sr-only" for="url-${index}">URL for Link ${index + 1}</label>
+                        <input 
+                            type="text" 
+                            id="url-${index}" 
+                            value="${escapeHtml(link.url)}"
+                            placeholder="https://your-link.com"
+                            class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        >
+                    </div>
+                `;
+                inputsContainer.appendChild(row);
+            });
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex', 'modal-enter');
+        }
+
+        function closeModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex', 'modal-enter');
+        }
+
+        // Event Listeners
+        openEditBtn.addEventListener('click', openModal);
+        closeEditBtn.addEventListener('click', closeModal);
+        cancelEditBtn.addEventListener('click', closeModal);
+
+        // Close modal when clicking outside the dialog box
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeModal();
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !editModal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Save edited links
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const updatedLinks = [];
+            for (let i = 0; i < 9; i++) {
+                const titleInput = document.getElementById(`title-${i}`);
+                const urlInput = document.getElementById(`url-${i}`);
+                updatedLinks.push({
+                    title: titleInput.value.trim() || `Link ${i + 1}`,
+                    url: urlInput.value.trim() || 'https://example.com'
+                });
+            }
+            saveLinks(updatedLinks);
+            renderGrid();
+            closeModal();
+            showToast('Links saved successfully!');
+        });
+
+        // Reset back to default placeholders
+        resetDefaultsBtn.addEventListener('click', () => {
+            saveLinks(DEFAULT_LINKS);
+            openModal(); // Refresh modal inputs
+            renderGrid();
+            showToast('Reset to default links.');
+        });
+
+        // Initial render on page load
+        window.addEventListener('DOMContentLoaded', renderGrid);
+    </script>
+</body>
+</html>
